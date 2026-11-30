@@ -1,8 +1,10 @@
 import json
 import re
+
 import rstr
-from importlib.resources import path
+
 from test_generation.utils.costraints_solver import solve_conjunction
+
 
 class BotiumTranslator:
     def __init__(self, nodes_dict, mock_data=None, attributes=None):
@@ -222,12 +224,12 @@ class BotiumTranslator:
                             if regex_pattern:
                                 try:
                                     return rstr.xeger(regex_pattern)
-                                except Exception as e:
+                                except Exception as e: # noqa: BLE001
                                     print(f"Error generating string from regex '{regex_pattern}': {e}")
                                     return f"Generic_Text_{attr_id}"
                             
                             # Retrieve the valid mock value for this data type from the mock registry
-                            mock_value = self.mock_registry.get(data_type).get("valid", {None})
+                            mock_value = self.mock_registry.get(data_type).get("valid", None)
                             
                             # If no specific mock value exists, return a generic placeholder for the attribute
                             return mock_value or f"Generic_Text_{attr_id}"
@@ -304,11 +306,10 @@ class BotiumTranslator:
             source_data = self.nodes.get(step["source"]) if step["source"] else None
 
             source_skipped = False
-            if source_data and source_data.get("specific_type") == "GET_ATTRIBUTE":
-                if source_data.get("content", {}).get("skip_if_filled"):
-                    attrs = source_data.get("attributes_defined", [])
-                    if attrs and str(attrs[0]) in session_variables:
-                        source_skipped = True
+            if source_data and source_data.get("specific_type") == "GET_ATTRIBUTE" and source_data.get("content", {}).get("skip_if_filled"):
+                attrs = source_data.get("attributes_defined", [])
+                if attrs and str(attrs[0]) in session_variables:
+                    source_skipped = True
 
             if source_skipped:
                 user_action = None
@@ -404,11 +405,10 @@ class BotiumTranslator:
                             current_turn["bot_responses"].append(timeout_msgs[0])
                             
             target_skipped = False
-            if target_data and target_data.get("specific_type") == "GET_ATTRIBUTE":
-                if target_data.get("content", {}).get("skip_if_filled"):
-                    attrs = target_data.get("attributes_defined", [])
-                    if attrs and str(attrs[0]) in session_variables:
-                        target_skipped = True
+            if target_data and target_data.get("specific_type") == "GET_ATTRIBUTE" and target_data.get("content", {}).get("skip_if_filled"):
+                attrs = target_data.get("attributes_defined", [])
+                if attrs and str(attrs[0]) in session_variables:
+                    target_skipped = True
 
             # If the next node is skipped due to a filled attribute, we don't want to generate a bot message for it. Otherwise, fetch the bot's response from the target node.
             if target_skipped:

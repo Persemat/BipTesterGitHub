@@ -1,5 +1,6 @@
 from rendering.rendering_functions.utils import format_attr_list
 
+
 def _escape_html(text):
     """
     Helper function to sanitize text for Graphviz HTML labels.

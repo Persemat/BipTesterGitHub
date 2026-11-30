@@ -1,6 +1,7 @@
 import json
 import os
 
+
 def _load_mock_registry():
     """
     Loads the mock data registry from the external JSON file 

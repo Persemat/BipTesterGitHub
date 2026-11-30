@@ -29,7 +29,7 @@ class PathFinder:
             "target_data": self.nodes.get(start_node, {})
         }
         
-        visited = set([start_node])    
+        visited = {start_node}    
         
         self.dfs(current_node=start_node, current_path=[initial_step], visited=visited)
         

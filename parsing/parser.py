@@ -1,18 +1,22 @@
 import networkx as nx
 
+from parsing.parsing_functions.bot_actions_mapper import (
+    map_api_call,
+    map_authentication,
+    map_close_session,
+    map_coding,
+    map_component,
+    map_delay,
+    map_evaluate_attribute,
+    map_go_to_dialog,
+    map_webhook,
+)
 from parsing.parsing_functions.send_message_mapper import map_send_message
-from parsing.parsing_functions.user_input_mapper import map_process_user_input
-from parsing.parsing_functions.user_input_mapper import map_get_attribute
-from parsing.parsing_functions.bot_actions_mapper import map_go_to_dialog
-from parsing.parsing_functions.bot_actions_mapper import map_delay
-from parsing.parsing_functions.bot_actions_mapper import map_close_session
-from parsing.parsing_functions.bot_actions_mapper import map_evaluate_attribute
-from parsing.parsing_functions.bot_actions_mapper import map_api_call
-from parsing.parsing_functions.user_input_mapper import map_csat
-from parsing.parsing_functions.bot_actions_mapper import map_webhook
-from parsing.parsing_functions.bot_actions_mapper import map_authentication
-from parsing.parsing_functions.bot_actions_mapper import map_coding
-from parsing.parsing_functions.bot_actions_mapper import map_component
+from parsing.parsing_functions.user_input_mapper import (
+    map_csat,
+    map_get_attribute,
+    map_process_user_input,
+)
 from test_generation.utils.load_json import _load_mock_registry
 
 DATATYPE_MOCKS = _load_mock_registry()

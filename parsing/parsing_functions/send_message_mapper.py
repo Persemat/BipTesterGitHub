@@ -1,6 +1,7 @@
 import json
-import re
+
 from parsing.parsing_utils import extract_placeholders
+
 
 def map_send_message(d_id, e_id, element):
     """

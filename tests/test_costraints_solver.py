@@ -33,19 +33,20 @@ remove the marker.
 """
 
 import logging
+from typing import ClassVar
+
 import pytest
 
 from test_generation.utils.costraints_solver import (
-    solve_constraints,
-    solve_conjunction,
-    satisfies,
-    format_number,
-    _parse_date,
     _as_comparable_pair,
     _is_same_value,
     _neighbour_values,
+    _parse_date,
+    format_number,
+    satisfies,
+    solve_conjunction,
+    solve_constraints,
 )
-
 
 # ---------------------------------------------------------------------------
 # format_number
@@ -591,7 +592,7 @@ class TestSolveConstraintsSatisfiesRoundTrip:
     are known-broken today via the xfail-marked parameters.
     """
 
-    _CASES = [
+    _CASES: ClassVar = [
         ("EQUAL", "test", "TEXT"),
         ("NOT_EQUAL", "test", "TEXT"),
         ("CONTAINS", "test", "TEXT"),

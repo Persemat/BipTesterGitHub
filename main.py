@@ -11,19 +11,20 @@ This script orchestrates the entire pipeline:
 
 import argparse
 import json
-import os
-import sys
-import networkx as nx
-import shutil
 import logging
+import os
+import shutil
+import sys
+
 from dotenv import load_dotenv
-from test_generation.rendering_paths import render_paths
-from parsing.parser import ChatbotParser 
-from rendering.renderer import ChatbotRenderer
-from test_generation.path_finder import PathFinder
-from test_generation.botium_translator import BotiumTranslator
+
+from parsing.parser import ChatbotParser
 from parsing.parsing_utils import load_components
+from rendering.renderer import ChatbotRenderer
+from test_generation.botium_translator import BotiumTranslator
+from test_generation.path_finder import PathFinder
 from test_generation.utils.load_json import _load_mock_registry
+
 
 def main():
     load_dotenv()  # Load environment variables from .env file
@@ -56,17 +57,17 @@ def main():
     )
 
     args = parser.parse_args()
-
+    logger = logging.getLogger(__name__)
     # Configure basic logger to replace some print statements (keeps output clean)
     logging.basicConfig(level=logging.INFO, format='%(message)s')
 
     # 2. Load the JSON export from Infobip
-    logging.info(f"Reading JSON file: {args.bot}...")
+    logger.info(f"Reading JSON file: {args.bot}...")
     try:
         with open(args.bot, 'r', encoding='utf-8') as f:
             json_data = json.load(f)
     except FileNotFoundError:
-        logging.error(f"❌ Error: Could not find the file {args.bot}!")
+        logger.error(f"❌ Error: Could not find the file {args.bot}!")
         sys.exit(1)
 
     # Load component registry and component JSONs
@@ -80,7 +81,7 @@ def main():
     chatbot_parser.process_all_elements()
     
     # 4. Path Generation
-    logging.info("\nStarting Botium test generation engine...")
+    logger.info("\nStarting Botium test generation engine...")
     nodes_dict = dict(chatbot_parser.G.nodes(data=True))
     adj_dict = dict(chatbot_parser.G.adj)
 
@@ -94,8 +95,14 @@ def main():
     # Output directory management
     output_folder = args.output
     if os.path.exists(output_folder):
-        shutil.rmtree(output_folder) # Clean previous test suite
-    os.makedirs(output_folder, exist_ok=True)
+        for entry in os.listdir(output_folder):
+            entry_path = os.path.join(output_folder, entry)
+            if os.path.isdir(entry_path):
+                shutil.rmtree(entry_path)
+            else:
+                os.remove(entry_path)
+    else:
+        os.makedirs(output_folder, exist_ok=True)
 
     # Write Botium .convo.txt files
     for i, path in enumerate(paths_found, start=1):
@@ -114,25 +121,25 @@ def main():
         with open(file_path, 'w', encoding='utf-8', newline='\n') as f:
             f.write(content)
 
-    logging.info(f"✅ Generation completed! Created {len(paths_found)} .convo.txt files and {len(utterances_files)} .utterances file(s) in '{output_folder}'.")
+    logger.info(f"✅ Generation completed! Created {len(paths_found)} .convo.txt files and {len(utterances_files)} .utterances file(s) in '{output_folder}'.")
 
     if translator.unknown_nodes_report:
-        logging.warning("\n" + "!" * 60)
-        logging.warning("⚠️  ACTION REQUIRED: UNHANDLED NODES DETECTED")
-        logging.warning("The following test files contain placeholders ('TODO_REPLACE_UNKNOWN_NODE_...')")
-        logging.warning("that MUST be manually edited before running E2E tests:")
+        logger.warning("\n" + "!" * 60)
+        logger.warning("⚠️  ACTION REQUIRED: UNHANDLED NODES DETECTED")
+        logger.warning("The following test files contain placeholders ('TODO_REPLACE_UNKNOWN_NODE_...')")
+        logger.warning("that MUST be manually edited before running E2E tests:")
         for p_idx, n_id, s_type in translator.unknown_nodes_report:
-            logging.warning(f"  - Test_Path_{p_idx}.convo.txt -> Node ID: {n_id} (Type: {s_type})")
-        logging.warning("!" * 60 + "\n")
+            logger.warning(f"  - Test_Path_{p_idx}.convo.txt -> Node ID: {n_id} (Type: {s_type})")
+        logger.warning("!" * 60 + "\n")
 
     # 6. Graph Rendering
     if not args.no_render:
-        logging.info("Starting Graphviz rendering engine...")
+        logger.info("Starting Graphviz rendering engine...")
         graph = ChatbotRenderer(chatbot_parser.G, chatbot_parser.attributes)
         graph.render()
         graph.view("chatbot_graph")
     else:
-        logging.info("⏭️ Graph rendering skipped (--no-render).")
+        logger.info("⏭️ Graph rendering skipped (--no-render).")
 
 if __name__ == "__main__":
     main()

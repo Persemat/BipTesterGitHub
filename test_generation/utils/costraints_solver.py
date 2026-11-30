@@ -1,6 +1,6 @@
 import logging
-from datetime import datetime, timedelta
 import operator as py_operator
+from datetime import datetime, timedelta
 
 logger = logging.getLogger(__name__)
 
@@ -67,9 +67,7 @@ def solve_constraints(operator, target_value, data_type="TEXT", mock_value = "Ge
         if parsed_date:
             if operator == "EQUAL":
                 return parsed_date.strftime(date_format)
-            elif operator == "NOT_EQUAL":
-                return (parsed_date + timedelta(days=1)).strftime(date_format)
-            elif operator == "GREATER_THAN":
+            elif operator == "NOT_EQUAL" or operator == "GREATER_THAN":
                 return (parsed_date + timedelta(days=1)).strftime(date_format)
             elif operator == "GREATER_OR_EQUAL":
                 return parsed_date.strftime(date_format)
@@ -92,9 +90,7 @@ def solve_constraints(operator, target_value, data_type="TEXT", mock_value = "Ge
 
             if operator == "EQUAL":
                 return str(val)
-            elif operator == "NOT_EQUAL":
-                return str(val + step)
-            elif operator == "GREATER_THAN":
+            elif operator == "NOT_EQUAL" or operator == "GREATER_THAN":
                 return str(val + step)
             elif operator == "GREATER_OR_EQUAL":
                 return str(val) # Equality satisfies the condition

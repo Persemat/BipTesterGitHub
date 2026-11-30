@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------
+# CI pipeline (unit tests + lint only)
+#
+# Deliberately scoped OUT of this pipeline: run_e2e.py (ngrok, Node proxy,
+# live Infobip channel). Automating that would mean storing Infobip
+# credentials as CI secrets and accepting flaky failures caused by things
+# outside the code (network, bot behavior).
+# ---------------------------------------------------------------------------
+
+stages:
+  - lint
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .cache/pip
+
+default:
+  image: python:3.12-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y --no-install-recommends graphviz
+    - pip install --no-cache-dir -r requirements.txt
+
+# Lightweight static-analysis pass (unused imports, obvious bugs, style).
+# allow_failure: true on purpose -- this is a fresh addition to an existing
+# codebase, so it starts as a visible signal, not a blocker. Flip it to
+# `false` once the backlog of findings is cleared, if you want it enforced.
+lint:
+  stage: lint
+  script:
+    - pip install --no-cache-dir ruff
+    - ruff check .
+  allow_failure: true
+
+unit_tests:
+  stage: test
+  script:
+    - pytest tests/ -v --cov=. --cov-report=term --junitxml=report.xml
+  coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+    expire_in: 1 week

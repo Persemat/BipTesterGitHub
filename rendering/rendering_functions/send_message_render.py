@@ -1,5 +1,6 @@
 from html import escape
 
+
 def _truncate_text(text, limit=100):
     """
     Helper function to truncate long text strings.

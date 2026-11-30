@@ -1,5 +1,6 @@
 from rendering.rendering_functions.utils import format_attr_list
 
+
 def render_action_node(node_data, attributes_dict=None):
     """
     Generates Graphviz HTML for backend action nodes (e.g., GO_TO_DIALOG, DELAY, API_CALL).
@@ -15,7 +16,7 @@ def render_action_node(node_data, attributes_dict=None):
     # Dynamic header rendering based on action severity
     # CLOSE_SESSION is a terminal state, hence rendered with a distinct visual weight (gray)
     if spec_type == "CLOSE_SESSION":
-        html += f'<TR><TD BGCOLOR="#C9CCD2"><B>END FLOW</B><BR/><FONT POINT-SIZE="10">Close Session</FONT></TD></TR>'
+        html += '<TR><TD BGCOLOR="#C9CCD2"><B>END FLOW</B><BR/><FONT POINT-SIZE="10">Close Session</FONT></TD></TR>'
     else:
         # Standard backend actions (orange)
         html += f'<TR><TD BGCOLOR="#FFC080"><B>ACTION</B><BR/><FONT POINT-SIZE="10">{spec_type}</FONT></TD></TR>'
@@ -63,7 +64,7 @@ def render_action_node(node_data, attributes_dict=None):
     elif spec_type == "AUTHENTICATION":
         never_timeout = content.get("never_timeout", False)
         if never_timeout:
-            html += f'<TR><TD>Timeout: <B>Never</B></TD></TR>'
+            html += '<TR><TD>Timeout: <B>Never</B></TD></TR>'
         else:
             t_min = content.get("timeout_minutes", 0)
             html += f'<TR><TD>Timeout: <B>{t_min} min</B></TD></TR>'
@@ -78,7 +79,7 @@ def render_action_node(node_data, attributes_dict=None):
             html += f'<TR><TD><FONT POINT-SIZE="9">Timeout: {timeout}s</FONT></TD></TR>'
 
     elif spec_type == "COMPONENT":
-        html += f'<TR><TD>Executes Sub-Flow</TD></TR>'
+        html += '<TR><TD>Executes Sub-Flow</TD></TR>'
         
         attrs_used = node_data.get("attributes_used", [])
         if attrs_used:

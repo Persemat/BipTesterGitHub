@@ -4,6 +4,7 @@ import json
 import os
 import re
 
+
 def extract_placeholders(data):
     """
     Recursive function that explores dictionaries, lists, and strings

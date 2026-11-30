@@ -1,8 +1,11 @@
 import graphviz
-from rendering.rendering_functions.send_message_render import render_send_message_node
-from rendering.rendering_functions.process_user_input_render import render_process_user_input_node
+
 from rendering.rendering_functions.bot_actions_render import render_action_node
-from rendering.rendering_functions.utils import format_attr_list
+from rendering.rendering_functions.process_user_input_render import (
+    render_process_user_input_node,
+)
+from rendering.rendering_functions.send_message_render import render_send_message_node
+
 
 class ChatbotRenderer:
     """
@@ -35,9 +38,9 @@ class ChatbotRenderer:
         Renders a red alert box to highlight parsing gaps.
         """
         macro_type = node_data.get("macro_type", "UNKNOWN")
-        html = f'<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">'
+        html = '<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">'
         html += f'<TR><TD BGCOLOR="#FFCDD2"><B>{macro_type}</B></TD></TR>'
-        html += f'<TR><TD>No rendering rule defined</TD></TR>'
+        html += '<TR><TD>No rendering rule defined</TD></TR>'
         html += '</TABLE>>'
         return html
     

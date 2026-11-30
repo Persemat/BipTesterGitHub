@@ -4,12 +4,13 @@ Manages the lifecycle of Ngrok, the Node.js Proxy, and Botium CLI to execute
 generated tests sequentially and avoid cross-talk on Infobip Open Channel.
 """
 
+import glob
 import os
 import shutil
+import subprocess
 import sys
 import time
-import glob
-import subprocess
+
 import requests
 from dotenv import load_dotenv
 
@@ -133,7 +134,7 @@ def run_botium_isolated(public_url):
         debug_env = os.environ.copy()
         debug_env["DEBUG"] = "botium-connector-simplerest*"
         
-        result = subprocess.run(botium_cmd, capture_output=True, text=True)
+        result = subprocess.run(botium_cmd, capture_output=True, text=True, check=False)
         
         if result.returncode == 0:
             print(f"✅ PASSED: {filename}")
@@ -158,12 +159,12 @@ def run_botium_isolated(public_url):
     
     merge_res = subprocess.run(
         [npx_cmd, "mochawesome-merge", f"{json_report_dir}/*.json"],
-        capture_output=True, text=True
+        capture_output=True, text=True, check=False
     )
     with open(merged_json, "w", encoding="utf-8") as f:
         f.write(merge_res.stdout)
 
-    subprocess.run([npx_cmd, "marge", merged_json, "-o", html_report_dir, "--inline"])
+    subprocess.run([npx_cmd, "marge", merged_json, "-o", html_report_dir, "--inline"], check=False)
 
 
     print("\n" + "="*40)

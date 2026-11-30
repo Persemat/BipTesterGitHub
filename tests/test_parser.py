@@ -21,10 +21,11 @@ Structure:
   - TestProcessAllElementsIntegration -> a couple of small, whole-pipeline smoke tests.
 """
 
-import networkx as nx
-import pytest
-from parsing.parser import ChatbotParser
+from typing import ClassVar
 
+import networkx as nx
+
+from parsing.parser import ChatbotParser
 
 # ---------------------------------------------------------------------------
 # Small JSON builders to keep fixtures readable
@@ -116,7 +117,7 @@ class TestBuildAttribute:
 
 class TestIsUnfeasibleFallback:
 
-    MOCKS = {"TEXT": {"valid": "Generic_Text", "invalid": None}, "EMAIL": {"valid": "a@b.com", "invalid": "not-an-email"}}
+    MOCKS: ClassVar= {"TEXT": {"valid": "Generic_Text", "invalid": None}, "EMAIL": {"valid": "a@b.com", "invalid": "not-an-email"}}
 
     def test_fallback_from_get_attribute_with_an_unconstrained_type_is_unfeasible(self):
         parser = ChatbotParser({}, mock_data=self.MOCKS)
@@ -179,7 +180,7 @@ class TestProcessTransitions:
         transitions = [{"target": "D1_N2", "edge_data": {"condition_type": "DEFAULT"}}]
         parser._process_transitions("D1_N1", {"specific_type": "SEND_MESSAGE"}, transitions)
         assert parser.G.has_edge("D1_N1", "D1_N2")
-        edge_data = list(parser.G.get_edge_data("D1_N1", "D1_N2").values())[0]
+        edge_data = next(iter(parser.G.get_edge_data("D1_N1", "D1_N2").values()))
         assert edge_data["condition_type"] == "DEFAULT"
 
     def test_unfeasible_fallback_is_pruned_and_no_edge_is_added(self):
@@ -201,7 +202,7 @@ class TestProcessTransitions:
         parser = self.make_parser(data=data)
         transitions = [{"target": "D1_N2", "edge_data": {"condition_type": "KEYWORD_COMPARE", "keywordId": "K1"}}]
         parser._process_transitions("D1_N1", {}, transitions)
-        edge_data = list(parser.G.get_edge_data("D1_N1", "D1_N2").values())[0]
+        edge_data = next(iter(parser.G.get_edge_data("D1_N1", "D1_N2").values()))
         assert edge_data["keyword_name"] == "Yes"
         assert edge_data["synonyms"] == ["yeah"]
 
@@ -209,7 +210,7 @@ class TestProcessTransitions:
         parser = self.make_parser()
         transitions = [{"target": "D1_N2", "edge_data": {"condition_type": "KEYWORD_COMPARE", "keywordId": "UNKNOWN"}}]
         parser._process_transitions("D1_N1", {}, transitions)
-        edge_data = list(parser.G.get_edge_data("D1_N1", "D1_N2").values())[0]
+        edge_data = next(iter(parser.G.get_edge_data("D1_N1", "D1_N2").values()))
         assert "keyword_name" not in edge_data
 
     def test_go_to_dialog_without_prefix_resolves_through_start_element_map(self):
@@ -267,7 +268,7 @@ class TestBuildEntryPointAndIntents:
         parser = ChatbotParser(data, mock_data={})
         parser.process_all_elements()
         assert parser.G.has_edge("USER_ENTRY", "D1_N1")
-        edge_data = list(parser.G.get_edge_data("USER_ENTRY", "D1_N1").values())[0]
+        edge_data = next(iter(parser.G.get_edge_data("USER_ENTRY", "D1_N1").values()))
         assert edge_data["condition_type"] == "DEFAULT"
 
     def test_intent_dialog_with_phrases_gets_an_intent_edge(self):
@@ -278,7 +279,7 @@ class TestBuildEntryPointAndIntents:
         parser = ChatbotParser(data, mock_data={})
         parser.process_all_elements()
         assert parser.G.has_edge("USER_ENTRY", "D1_N1")
-        edge_data = list(parser.G.get_edge_data("USER_ENTRY", "D1_N1").values())[0]
+        edge_data = next(iter(parser.G.get_edge_data("USER_ENTRY", "D1_N1").values()))
         assert edge_data["condition_type"] == "INTENT"
         assert edge_data["intent_name"] == "Greeting"
 
@@ -315,7 +316,7 @@ class TestBuildNodesAndEdges:
         assert parser.G.has_node("D1_N1")
         assert parser.G.nodes["D1_N1"]["macro_type"] == "SEND_MESSAGE"
         assert parser.G.has_edge("D1_N1", "D1_N2")
-        edge_data = list(parser.G.get_edge_data("D1_N1", "D1_N2").values())[0]
+        edge_data = next(iter(parser.G.get_edge_data("D1_N1", "D1_N2").values()))
         assert edge_data["condition"] == "[Auto]"
 
     def test_unhandled_element_type_falls_back_to_map_unknown(self):
@@ -351,11 +352,11 @@ class TestBuildNodesAndEdges:
         assert not parser.G.has_edge("D1_N1", "D1_N2")
         # ...instead the sub-flow was entered...
         assert parser.G.has_edge("D1_N1", "COMP_SubFlow_CD1_CN1")
-        entry_edge = list(parser.G.get_edge_data("D1_N1", "COMP_SubFlow_CD1_CN1").values())[0]
+        entry_edge = next(iter(parser.G.get_edge_data("D1_N1", "COMP_SubFlow_CD1_CN1").values()))
         assert entry_edge["condition"] == "[Enter Sub-Flow]"
         # ...and the component's CLOSE_SESSION was remapped to continue to the parent's next element.
         assert parser.G.has_edge("COMP_SubFlow_CD1_CN1", "D1_N2")
-        return_edge = list(parser.G.get_edge_data("COMP_SubFlow_CD1_CN1", "D1_N2").values())[0]
+        return_edge = next(iter(parser.G.get_edge_data("COMP_SubFlow_CD1_CN1", "D1_N2").values()))
         assert return_edge["condition"] == "[Auto]"
         assert parser.G.nodes["COMP_SubFlow_CD1_CN1"]["specific_type"] == "COMPONENT_RETURN"
 
@@ -430,7 +431,7 @@ class TestProcessAllElementsIntegration:
         }
         parser = ChatbotParser(data, mock_data={})
         parser.process_all_elements()
-        edge_data = list(parser.G.get_edge_data("D1_N1", "D1_N2").values())[0]
+        edge_data = next(iter(parser.G.get_edge_data("D1_N1", "D1_N2").values()))
         assert edge_data["keyword_name"] == "Yes"
         assert edge_data["synonyms"] == ["yeah", "sure"]
 

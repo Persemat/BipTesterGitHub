@@ -17,8 +17,9 @@ expects, by hand, the same way the existing test file already did -- no Parser i
 so each graph shape is controlled exactly.
 """
 
-import pytest
 import networkx as nx
+import pytest
+
 from test_generation.path_finder import PathFinder
 
 
@@ -279,7 +280,7 @@ class TestGeneratePathsConvergingPaths:
 
     def test_both_source_edges_into_x_are_covered_but_x_to_y_only_once_logically(self, diamond_graph):
         path_finder, _ = diamond_graph
-        paths = path_finder.generate_paths(start_node="A")
+        path_finder.generate_paths(start_node="A")
         # Assert: every edge got a chance to be covered, including both (B,X) and (C,X)
         assert ("B", "X", 0) in path_finder.global_visited_edges
         assert ("C", "X", 0) in path_finder.global_visited_edges
@@ -313,10 +314,10 @@ class TestGeneratePathsNotIdempotent:
             ("USER_ENTRY", "B", 0, "DEFAULT"),
         ])
         # Act
-        first_call = path_finder.generate_paths(start_node="USER_ENTRY")
+        path_finder.generate_paths(start_node="USER_ENTRY")
         assert len(path_finder.all_test_paths) == 2
 
-        second_call = path_finder.generate_paths(start_node="USER_ENTRY")
+        call = path_finder.generate_paths(start_node="USER_ENTRY")
 
         # Assert: self.all_test_paths is only created in __init__ and never reset by
         # generate_paths(), so it keeps accumulating across calls on the same instance:
@@ -333,7 +334,7 @@ class TestGeneratePathsNotIdempotent:
         # this graph's shape (and of which leaf wins ties), not a guarantee: the
         # underlying state keeps leaking regardless. Always build a fresh PathFinder
         # per generation run instead of reusing one.
-        assert len(second_call) == 2
+        assert len(call) == 2
 
 
 # ---------------------------------------------------------------------------

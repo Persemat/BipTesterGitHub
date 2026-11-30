@@ -1,5 +1,6 @@
 from parsing.parsing_utils import extract_placeholders
 
+
 def extract_common_input_logic(d_id, action):
     """
     Private helper function. 

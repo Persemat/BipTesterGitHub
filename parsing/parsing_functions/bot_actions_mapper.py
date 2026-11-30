@@ -1,6 +1,6 @@
 
-from parsing.parsing_utils import extract_attrs_from_condition
-from parsing.parsing_utils import extract_code_attributes
+from parsing.parsing_utils import extract_attrs_from_condition, extract_code_attributes
+
 
 def map_go_to_dialog(d_id, e_id, element):
     """

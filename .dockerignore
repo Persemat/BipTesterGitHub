@@ -1,0 +1,15 @@
+.git/
+.env
+botium.json
+node_modules/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+reports/
+mochawesome-report/
+botium/spec/generated_tests/
+chatbot_graph
+chatbot_graph.pdf
+chatbot_graph.png
+ 

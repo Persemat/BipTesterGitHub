@@ -26,17 +26,29 @@ Structure:
   - TestMapComponent              -> bot_actions_mapper.map_component()
 """
 
-import pytest
-from parsing.parsing_utils import extract_placeholders, extract_attrs_from_condition, extract_code_attributes
+from parsing.parsing_functions.bot_actions_mapper import (
+    map_api_call,
+    map_authentication,
+    map_close_session,
+    map_coding,
+    map_component,
+    map_delay,
+    map_evaluate_attribute,
+    map_go_to_dialog,
+    map_webhook,
+)
 from parsing.parsing_functions.send_message_mapper import map_send_message
 from parsing.parsing_functions.user_input_mapper import (
-    extract_common_input_logic, map_process_user_input, map_get_attribute, map_csat,
+    extract_common_input_logic,
+    map_csat,
+    map_get_attribute,
+    map_process_user_input,
 )
-from parsing.parsing_functions.bot_actions_mapper import (
-    map_go_to_dialog, map_delay, map_close_session, map_evaluate_attribute,
-    map_coding, map_api_call, map_webhook, map_component, map_authentication,
+from parsing.parsing_utils import (
+    extract_attrs_from_condition,
+    extract_code_attributes,
+    extract_placeholders,
 )
-
 
 # ---------------------------------------------------------------------------
 # extract_placeholders
@@ -265,7 +277,7 @@ class TestExtractCommonInputLogic:
 
     def test_fallback_go_to_dialog_creates_a_transition(self):
         action = {"fallback": {"fallbackAction": "GO_TO_DIALOG", "goToDialogId": "D9", "messages": [{"text": "Sorry"}]}}
-        transitions, content, _ = extract_common_input_logic("D1", action)
+        transitions, _content, _ = extract_common_input_logic("D1", action)
         assert transitions == [{
             "target": "D9_1",
             "edge_data": {
